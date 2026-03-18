@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roadmap Progetto — Agency Hub</title>
+<link rel="stylesheet" href="../assets/css/base.css"/>
+<style>
+/* ── SELECTOR PROGETTO ── */
+.project-selector-bar {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  background:var(--glass-fill); border:1px solid var(--glass-border);
+  border-radius:var(--r-xl); padding:16px 20px; margin-bottom:24px;
+}
+.project-selector-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-35); white-space:nowrap; }
+.project-selector-select {
+  flex:1; min-width:200px;
+  background:rgba(255,255,255,0.04); border:1px solid var(--glass-border);
+  border-radius:var(--r-md); padding:8px 12px; color:var(--text-100);
+  font-size:13px; font-family:'Inter',sans-serif; outline:none;
+  transition:border-color var(--transition);
+}
+.project-selector-select:focus { border-color:rgba(59,130,246,0.42); }
+.project-selector-select option { background:#0f1520; }
+.selector-divider { width:1px; height:28px; background:var(--glass-border); }
+
+/* ── PROGRESS CARD ── */
+.progress-card {
+  background:linear-gradient(135deg, rgba(56,189,248,0.07), rgba(59,130,246,0.05));
+  border:1px solid rgba(56,189,248,0.15);
+  border-radius:var(--r-xl); padding:22px 24px; margin-bottom:28px;
+}
+.progress-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+.progress-info {}
+.progress-title { font-family:'Inter',sans-serif; font-size:16px; font-weight:700; margin-bottom:4px; }
+.progress-subtitle { font-size:12px; color:var(--text-60); }
+.progress-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.progress-bar-wrap {}
+.progress-bar-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--text-35); margin-bottom:7px; }
+.progress-bar { height:8px; background:rgba(255,255,255,0.07); border-radius:10px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:10px; background:linear-gradient(90deg,var(--accent-violet),var(--accent-cyan)); transition:width .5s cubic-bezier(.4,0,.2,1); }
+
+/* ── TIMELINE ── */
+.timeline { display:flex; flex-direction:column; gap:0; position:relative; max-width:840px; }
+.timeline::before {
+  content:''; position:absolute; left:30px; top:30px; bottom:30px; width:2px;
+  background:linear-gradient(180deg, var(--accent-violet) 0%, rgba(16,185,129,0.20) 100%);
+  z-index:0;
+}
+
+/* ── STEP ── */
+.step { display:flex; gap:18px; align-items:flex-start; padding:6px 0; position:relative; z-index:1; }
+.step-num {
+  width:60px; height:60px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; position:relative;
+  border:2px solid; background:var(--bg-deep);
+  transition:all var(--transition);
+}
+.step-num.pending { border-color:var(--glass-border); color:var(--text-35); }
+.step-num.active  { border-color:var(--accent-violet); background:rgba(59,130,246,0.10); box-shadow:0 0 0 4px rgba(59,130,246,0.12), 0 4px 18px rgba(59,130,246,0.22); }
+.step-num.done    { background:linear-gradient(135deg,var(--accent-violet),var(--accent-cyan)); border-color:transparent; color:#fff; box-shadow:0 4px 18px rgba(59,130,246,0.30); }
+
+.step-card {
+  flex:1; background:var(--glass-fill); border:1px solid var(--glass-border);
+  border-radius:var(--r-xl); padding:16px 20px; margin-bottom:12px;
+  backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur);
+  transition:all var(--transition);
+}
+.step-card:hover { border-color:rgba(56,189,248,0.18); }
+.step-card.is-active { border-color:rgba(59,130,246,0.25); }
+.step-card.is-done   { opacity:.72; }
+
+/* ── STEP HEADER ── */
+.step-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px; cursor:pointer; }
+.step-header-left { display:flex; align-items:center; gap:10px; }
+.step-icon { font-size:16px; }
+.step-title { font-family:'Inter',sans-serif; font-weight:700; font-size:14.5px; }
+.step-header-right { display:flex; align-items:center; gap:7px; flex-shrink:0; }
+.step-pct { font-size:11px; color:var(--text-35); }
+
+/* ── STEP MINI PROGRESS ── */
+.step-mini-bar { height:3px; background:rgba(255,255,255,0.07); border-radius:10px; overflow:hidden; margin:6px 0 10px; }
+.step-mini-fill { height:100%; border-radius:10px; background:linear-gradient(90deg,var(--accent-violet),var(--accent-cyan)); transition:width .4s ease; }
+
+/* ── CHECKLIST ── */
+.step-checklist { list-style:none; display:none; }
+.step-checklist.open { display:block; }
+
+.check-item {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 4px; border-bottom:1px solid rgba(255,255,255,0.035);
+  font-size:13px; color:var(--text-60); cursor:pointer;
+  transition:color var(--transition); user-select:none;
+}
+.check-item:last-child { border-bottom:none; }
+.check-item:hover { color:var(--text-100); }
+.check-item.is-done { color:var(--text-35); text-decoration:line-through; }
+.check-box {
+  width:18px; height:18px; border-radius:5px; flex-shrink:0;
+  border:1.5px solid var(--glass-border); background:none;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; transition:all var(--transition);
+}
+.check-item.is-done .check-box { background:var(--accent-green); border-color:var(--accent-green); color:#fff; }
+
+/* ── NOTES ── */
+.step-notes { display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--glass-border); }
+.step-notes.open { display:block; }
+.step-notes textarea {
+  width:100%; background:rgba(0,0,0,0.22); border:1px solid var(--glass-border);
+  border-radius:var(--r-md); padding:10px 12px; color:var(--text-100);
+  font-size:13px; resize:vertical; min-height:68px; outline:none; line-height:1.6;
+  transition:border-color var(--transition);
+}
+.step-notes textarea:focus { border-color:rgba(59,130,246,0.38); }
+
+/* ── EMPTY STATE ── */
+.roadmap-empty {
+  text-align:center; padding:64px 20px;
+  background:var(--glass-fill); border:1px dashed var(--glass-border);
+  border-radius:var(--r-xl);
+}
+.roadmap-empty-icon { font-size:44px; margin-bottom:14px; opacity:.3; }
+.roadmap-empty-title { font-family:'Inter',sans-serif; font-size:16px; font-weight:700; margin-bottom:8px; }
+.roadmap-empty-sub { font-size:13px; color:var(--text-60); line-height:1.6; }
+
+/* ── TOGGLE ARROW ── */
+.toggle-arrow { font-size:10px; color:var(--text-35); transition:transform var(--transition); }
+.toggle-arrow.open { transform:rotate(180deg); }
+
+@media(max-width:600px) {
+  .timeline::before { left:26px; }
+  .step-num { width:52px; height:52px; font-size:15px; }
+  .progress-actions { width:100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div class="sidebar-logo-icon">⚡</div><div><div class="sidebar-logo-name">Agency Hub</div><div class="sidebar-logo-sub">Centro Operativo</div></div></div>
+  <div class="sidebar-section-label">Principale</div>
+  <a class="nav-item" href="../index.html"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
+  <div class="sidebar-sep"></div>
+  <div class="sidebar-section-label">Lavori</div>
+  <a class="nav-item" href="../progetti/index.html"><span class="nav-icon">📁</span><span class="nav-label">Progetti</span><span class="nav-badge" id="sb-badge-progetti">0</span></a>
+  <a class="nav-item" href="../interventi/index.html"><span class="nav-icon">🔧</span><span class="nav-label">Interventi</span><span class="nav-badge" id="sb-badge-interventi">0</span></a>
+  <div class="sidebar-sep"></div>
+  <div class="sidebar-section-label">Strumenti</div>
+  <a class="nav-item" href="../dashboard/index.html"><span class="nav-icon">🗂</span><span class="nav-label">Skill & Procedure</span><span class="nav-badge" id="sb-badge-skills">0</span></a>
+  <a class="nav-item active" href="index.html"><span class="nav-icon">🗺</span><span class="nav-label">Roadmap Progetto</span></a>
+  <a class="nav-item" href="../schede-prodotto/index.html"><span class="nav-icon">✦</span><span class="nav-label">Schede Prodotto AI</span></a>
+  <a class="nav-item" href="../archivio/index.html"><span class="nav-icon">📂</span><span class="nav-label">Archivio Template</span><span class="nav-badge" id="sb-badge-archivio">0</span></a>
+  <div class="sidebar-sep"></div>
+  <a class="nav-item" href="../impostazioni/index.html"><span class="nav-icon">⚙️</span><span class="nav-label">Impostazioni</span></a>
+  <div class="sidebar-footer">
+    <div class="sidebar-footer-ver">Agency Hub v2.1</div>
+    <div style="margin-bottom:6px;padding:0 4px;">
+      <span class="sync-indicator sync-idle" id="sync-indicator">Sync</span>
+    </div>
+    <div class="sidebar-footer-api" onclick="location.href='../impostazioni/index.html'">
+      <span class="sidebar-footer-api-dot off" id="sb-api-dot"></span>
+      <span id="sb-api-label">API Key non configurata</span>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="sidebarClose()"></div>
+<div class="topbar"><div class="topbar-logo"><div class="topbar-logo-icon">⚡</div>Agency Hub</div><button class="hamburger" onclick="sidebarToggle()" aria-label="Apri menu">☰</button></div>
+<div class="bottom-nav"><div class="bottom-nav-inner">
+  <button class="bnav-item" onclick="location.href='../index.html'"><span class="bicon">🏠</span>Home</button>
+  <button class="bnav-item" onclick="location.href='../progetti/index.html'"><span class="bicon">📁</span>Progetti</button>
+  <button class="bnav-item" onclick="location.href='../interventi/index.html'"><span class="bicon">🔧</span>Interventi</button>
+  <button class="bnav-item active" onclick="location.href='index.html'"><span class="bicon">🗺</span>Roadmap</button>
+  <button class="bnav-item" onclick="location.href='../schede-prodotto/index.html'"><span class="bicon">✦</span>Schede</button>
+</div></div>
+
+<main class="main-content">
+  <div class="page-header fade-up">
+    <div class="page-eyebrow">Processo Operativo</div>
+    <div class="page-title">🗺 Roadmap Web Project</div>
+    <div class="page-sub">Checklist verticale del tuo flusso reale, collegata al progetto selezionato.</div>
+  </div>
+
+  <!-- SELETTORE PROGETTO -->
+  <div class="project-selector-bar fade-up">
+    <span class="project-selector-label">Progetto</span>
+    <select class="project-selector-select" id="project-select" onchange="onProjectChange()">
+      <option value="">— Seleziona un progetto —</option>
+    </select>
+    <div class="selector-divider"></div>
+    <a href="../progetti/index.html" class="btn btn-ghost btn-sm">+ Nuovo Progetto</a>
+  </div>
+
+  <!-- PROGRESS CARD -->
+  <div class="progress-card fade-up" id="progress-card" style="display:none;">
+    <div class="progress-top">
+      <div class="progress-info">
+        <div class="progress-title" id="progress-proj-name">—</div>
+        <div class="progress-subtitle" id="progress-subtitle">0 / 8 fasi completate</div>
+      </div>
+      <div class="progress-actions">
+        <button class="btn btn-ghost btn-sm" onclick="expandAll()">↕ Espandi tutto</button>
+        <button class="btn btn-ghost btn-sm" onclick="confirmReset()">↺ Reset</button>
+        <button class="btn btn-primary btn-sm" onclick="exportRoadmap()">⬇ Esporta</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-labels">
+        <span id="prog-label">0 / 8 fasi completate</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline fade-up" id="timeline"></div>
+
+  <!-- EMPTY STATE (nessun progetto selezionato) -->
+  <div class="roadmap-empty fade-up" id="roadmap-empty">
+    <div class="roadmap-empty-icon">🗺</div>
+    <div class="roadmap-empty-title">Seleziona un progetto</div>
+    <div class="roadmap-empty-sub">
+      Ogni progetto ha la sua copia indipendente della checklist.<br/>
+      Seleziona un progetto dal menu in alto per visualizzare e gestire la sua roadmap.
+    </div>
+  </div>
+</main>
+
+<script src="../assets/js/github-sync.js"></script>
+<script src="../assets/js/core.js"></script>
+<script>
+/* ── STATE ── */
+let progetti = [];
+let currentProj = null;
+let allExpanded = false;
+
+/* ── INIT ── */
+(async function init() {
+  // Prova a sincronizzare se GitHub è configurato
+  if (typeof GitHubSync !== 'undefined' && GitHubSync.isConfigured()) {
+    try { await GitHubSync.pullAll(); } catch(e) { console.warn('Sync pull failed:', e.message); }
+  }
+
+  progetti = store.get('hub_progetti', []);
+  populateProjectSelect();
+  updateSidebarBadges();
+
+  // Se c'è un id nell'URL, seleziona direttamente quel progetto
+  const params = new URLSearchParams(location.search);
+  const urlId  = params.get('id');
+  if (urlId) {
+    const sel = document.getElementById('project-select');
+    if ([...sel.options].some(o => o.value === urlId)) {
+      sel.value = urlId;
+      loadProject(urlId);
+    }
+  }
+})();
+
+/* ── POPULATE SELECT ── */
+function populateProjectSelect() {
+  const sel  = document.getElementById('project-select');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">— Seleziona un progetto —</option>';
+
+  const attivi    = progetti.filter(p => p.status !== 'completato');
+  const completati = progetti.filter(p => p.status === 'completato');
+
+  if (attivi.length) {
+    const grp = document.createElement('optgroup');
+    grp.label = 'Attivi';
+    attivi.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name + (p.domain ? ' — ' + p.domain : '');
+      grp.appendChild(opt);
+    });
+    sel.appendChild(grp);
+  }
+
+  if (completati.length) {
+    const grp = document.createElement('optgroup');
+    grp.label = 'Completati';
+    completati.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name + (p.domain ? ' — ' + p.domain : '');
+      grp.appendChild(opt);
+    });
+    sel.appendChild(grp);
+  }
+
+  if (prev) sel.value = prev;
+}
+
+/* ── ON PROJECT CHANGE ── */
+function onProjectChange() {
+  const id = document.getElementById('project-select').value;
+  if (!id) {
+    currentProj = null;
+    document.getElementById('progress-card').style.display = 'none';
+    document.getElementById('roadmap-empty').style.display = 'block';
+    document.getElementById('timeline').innerHTML = '';
+    return;
+  }
+  loadProject(id);
+}
+
+/* ── LOAD PROJECT ── */
+function loadProject(id) {
+  currentProj = progetti.find(p => p.id === id);
+  if (!currentProj) return;
+
+  // Se il progetto non ha ancora una checklist, crea la copia dal template
+  if (!currentProj.checklist || !currentProj.checklist.length) {
+    currentProj.checklist = buildChecklistFromTemplate();
+    saveCurrentProject();
+  }
+
+  // Migrazione: vecchia struttura (senza id/icon) → nuova struttura
+  currentProj.checklist = migrateChecklist(currentProj.checklist);
+
+  document.getElementById('roadmap-empty').style.display  = 'none';
+  document.getElementById('progress-card').style.display  = 'block';
+  document.getElementById('progress-proj-name').textContent = currentProj.name;
+
+  render();
+}
+
+/* ── MIGRATE OLD CHECKLIST ── */
+// Converte la vecchia checklist (6 fasi generiche) alla nuova struttura (8 fasi reali)
+function migrateChecklist(cl) {
+  // Se già nella nuova struttura (ha l'id "fase_1"), lascia intatta
+  if (cl[0] && cl[0].id && cl[0].id.startsWith('fase_')) return cl;
+
+  // Vecchia struttura: rimpiazza completamente col nuovo template
+  // (i progressi vecchi si perdono, ma la struttura era completamente diversa)
+  return buildChecklistFromTemplate();
+}
+
+/* ── SAVE ── */
+async function saveCurrentProject() {
+  if (!currentProj) return;
+  const idx = progetti.findIndex(p => p.id === currentProj.id);
+  if (idx > -1) progetti[idx] = currentProj;
+  await syncSave('hub_progetti', progetti);
+}
+
+/* ── RENDER ── */
+function render() {
+  if (!currentProj) return;
+  const cl = currentProj.checklist || [];
+
+  // Calcola progresso globale
+  const doneFasi   = cl.filter(f => f.done).length;
+  const totalTasks = cl.reduce((s, f) => s + f.checks.length, 0);
+  const doneTasks  = cl.reduce((s, f) => s + (f.doneChecks || []).length, 0);
+  const pct        = totalTasks > 0 ? Math.round(doneTasks / totalTasks * 100) : 0;
+
+  document.getElementById('prog-fill').style.width  = pct + '%';
+  document.getElementById('prog-label').textContent = `${doneFasi} / ${cl.length} fasi — ${doneTasks} / ${totalTasks} attività`;
+  document.getElementById('prog-pct').textContent   = pct + '%';
+  document.getElementById('progress-subtitle').textContent = `${doneFasi} / ${cl.length} fasi completate · ${pct}%`;
+
+  document.getElementById('timeline').innerHTML = cl.map((fase, fi) => renderStep(fase, fi)).join('');
+}
+
+/* ── RENDER STEP ── */
+function renderStep(fase, fi) {
+  const doneChecks = fase.doneChecks || [];
+  const total      = fase.checks.length;
+  const done       = doneChecks.length;
+  const stepPct    = total > 0 ? Math.round(done / total * 100) : 0;
+
+  // Stato del cerchio: done → active → pending
+  const numClass   = fase.done ? 'done' : done > 0 ? 'active' : 'pending';
+  const numContent = fase.done ? '✓' : (fase.icon || fase.num);
+
+  const statusLabel = fase.done ? 'status-done' : done > 0 ? 'status-active' : 'status-pending';
+  const statusText  = fase.done ? '✓ Completata' : done > 0 ? '⚡ In Corso' : '○ In Attesa';
+
+  const checksHtml = fase.checks.map((c, ci) => {
+    const isDone = doneChecks.includes(ci);
+    return `<li class="check-item ${isDone ? 'is-done' : ''}" onclick="toggleCheck(${fi}, ${ci})">
+      <div class="check-box">${isDone ? '✓' : ''}</div>
+      <span>${esc(c)}</span>
+    </li>`;
+  }).join('');
+
+  return `
+    <div class="step">
+      <div class="step-num ${numClass}">${numContent}</div>
+      <div class="step-card ${numClass === 'active' ? 'is-active' : ''} ${numClass === 'done' ? 'is-done' : ''}">
+        <div class="step-header" onclick="toggleStep(${fi})">
+          <div class="step-header-left">
+            <span class="step-icon">${esc(fase.icon || '')}</span>
+            <span class="step-title">${esc(fase.label)}</span>
+          </div>
+          <div class="step-header-right">
+            <span class="status ${statusLabel}">${statusText}</span>
+            <span class="step-pct">${done}/${total}</span>
+            <span class="toggle-arrow" id="arrow-${fi}">▼</span>
+          </div>
+        </div>
+
+        <div class="step-mini-bar">
+          <div class="step-mini-fill" style="width:${stepPct}%"></div>
+        </div>
+
+        <ul class="step-checklist ${allExpanded ? 'open' : ''}" id="checklist-${fi}">
+          ${checksHtml}
+        </ul>
+
+        <div class="step-notes ${fase.notes ? 'open' : ''}" id="notes-${fi}">
+          <textarea
+            placeholder="Note operative per questa fase…"
+            oninput="saveNote(${fi}, this.value)"
+          >${esc(fase.notes || '')}</textarea>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); toggleNotes(${fi})" title="Note">📝 Note</button>
+          ${fase.done
+            ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); markFase(${fi}, false)" title="Riapri">↩ Riapri</button>`
+            : `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); markFase(${fi}, true)" title="Segna completata">✓ Completa</button>`
+          }
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── TOGGLE STEP APRI/CHIUDI ── */
+function toggleStep(fi) {
+  const list  = document.getElementById('checklist-' + fi);
+  const arrow = document.getElementById('arrow-' + fi);
+  if (!list) return;
+  list.classList.toggle('open');
+  if (arrow) arrow.classList.toggle('open', list.classList.contains('open'));
+}
+
+/* ── TOGGLE CHECK ── */
+async function toggleCheck(fi, ci) {
+  if (!currentProj) return;
+  const fase = currentProj.checklist[fi];
+  if (!fase) return;
+  if (!fase.doneChecks) fase.doneChecks = [];
+
+  const idx = fase.doneChecks.indexOf(ci);
+  if (idx > -1) {
+    fase.doneChecks.splice(idx, 1);
+  } else {
+    fase.doneChecks.push(ci);
+  }
+
+  // Auto-segna fase come done quando tutte le attività sono spuntate
+  fase.done = fase.doneChecks.length === fase.checks.length;
+
+  await saveCurrentProject();
+  render();
+}
+
+/* ── MARK FASE DONE/UNDONE ── */
+async function markFase(fi, done) {
+  if (!currentProj) return;
+  const fase = currentProj.checklist[fi];
+  if (!fase) return;
+
+  if (done) {
+    // Spunta tutte le attività
+    fase.doneChecks = fase.checks.map((_, i) => i);
+    fase.done = true;
+  } else {
+    // Azzera
+    fase.doneChecks = [];
+    fase.done = false;
+  }
+
+  await saveCurrentProject();
+  render();
+
+  toast(done ? `Fase "${fase.label}" completata! ✓` : `Fase riaperta`, done ? 'ok' : 'info');
+}
+
+/* ── TOGGLE NOTES ── */
+function toggleNotes(fi) {
+  const el = document.getElementById('notes-' + fi);
+  if (el) el.classList.toggle('open');
+}
+
+/* ── SAVE NOTE ── */
+let noteSaveTimer;
+function saveNote(fi, val) {
+  if (!currentProj) return;
+  const fase = currentProj.checklist[fi];
+  if (fase) fase.notes = val;
+  clearTimeout(noteSaveTimer);
+  noteSaveTimer = setTimeout(() => saveCurrentProject(), 600);
+}
+
+/* ── EXPAND ALL ── */
+function expandAll() {
+  allExpanded = !allExpanded;
+  document.querySelectorAll('.step-checklist').forEach(el => {
+    el.classList.toggle('open', allExpanded);
+  });
+  document.querySelectorAll('.toggle-arrow').forEach(el => {
+    el.classList.toggle('open', allExpanded);
+  });
+}
+
+/* ── RESET ── */
+function confirmReset() {
+  if (!currentProj) return;
+  if (!confirm(`Reset della roadmap di "${currentProj.name}"?\nTutte le spunte e le note verranno azzerate.`)) return;
+  currentProj.checklist = buildChecklistFromTemplate();
+  saveCurrentProject();
+  render();
+  toast('Roadmap resettata', 'info');
+}
+
+/* ── EXPORT ── */
+function exportRoadmap() {
+  if (!currentProj) return;
+  const cl    = currentProj.checklist || [];
+  const lines = cl.map(f => {
+    const done    = (f.doneChecks || []).length;
+    const total   = f.checks.length;
+    const stato   = f.done ? 'COMPLETATA' : done > 0 ? 'IN CORSO' : 'IN ATTESA';
+    const checks  = f.checks.map((c, i) => `  [${(f.doneChecks||[]).includes(i) ? 'x' : ' '}] ${c}`).join('\n');
+    const noteStr = f.notes ? `\n\nNote:\n${f.notes}` : '';
+    return `## ${f.num}. ${f.label} [${stato}] — ${done}/${total}\n${f.desc || ''}\n\nChecklist:\n${checks}${noteStr}`;
+  });
+  const header = `# Roadmap — ${currentProj.name}\nData: ${new Date().toLocaleDateString('it')}\n\n`;
+  downloadFile(`roadmap-${currentProj.name.replace(/\s+/g,'-').toLowerCase()}.md`, header + lines.join('\n\n---\n\n'));
+  toast('Roadmap esportata!', 'ok');
+}
+</script>
+</body>
+</html>
